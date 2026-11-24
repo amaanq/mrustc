@@ -6044,6 +6044,9 @@ namespace {
                         case AsmCommon::RegisterClass::powerpc_freg: m_of << "f"; break;
                         case AsmCommon::RegisterClass::powerpc_vreg: m_of << "v"; break;
                         case AsmCommon::RegisterClass::powerpc_vsreg: m_of << "wa"; break;
+                        // mips
+                        case AsmCommon::RegisterClass::mips_reg: m_of << "r"; break;
+                        case AsmCommon::RegisterClass::mips_freg: m_of << "f"; break;
                         }
                     TU_ARMA(Explicit, name) {
                         m_of << "r";
@@ -6098,6 +6101,9 @@ namespace {
                             case AsmCommon::RegisterClass::powerpc_freg: m_of << "f"; break;
                             case AsmCommon::RegisterClass::powerpc_vreg: m_of << "v"; break;
                             case AsmCommon::RegisterClass::powerpc_vsreg: m_of << "wa"; break;
+                            // mips
+                            case AsmCommon::RegisterClass::mips_reg: m_of << "r"; break;
+                            case AsmCommon::RegisterClass::mips_freg: m_of << "f"; break;
                             }
                         TU_ARMA(Explicit, name) {
                             auto it = ::std::find(outputs.begin(), outputs.end(), &r);

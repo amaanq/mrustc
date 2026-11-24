@@ -81,6 +81,12 @@ const TargetArch ARCH_RISCV64 = {
     { /*atomic(u8)=*/true, true, true, true,  true },
     TargetArch::Alignments(2, 4, 8, 16, 4, 8, 8)
 };
+const TargetArch ARCH_MIPS64 = {
+    "mips64",
+    64, true,
+    { /*atomic(u8)=*/true, true, true, true,  true },
+    TargetArch::Alignments(2, 4, 8, 16, 4, 8, 8)
+};
 const TargetArch ARCH_LOONGARCH64 = {
     "loongarch64",
     64, false,
@@ -184,6 +190,10 @@ namespace
                         else if( key_val.value.as_string() == ARCH_LOONGARCH64.m_name )
                         {
                             rv.m_arch = ARCH_LOONGARCH64;
+                        }
+                        else if( key_val.value.as_string() == ARCH_MIPS64.m_name )
+                        {
+                            rv.m_arch = ARCH_MIPS64;
                         }
                         else
                         {
@@ -538,6 +548,20 @@ namespace
             return TargetSpec {
                 "unix", "linux", "musl", {CodegenMode::Gnu11, false, "loongarch64-unknown-linux-musl", {"-ffunction-sections", "-pthread", "-flax-vector-conversions"}, {"-Wl,--start-group"}, {"-Wl,--end-group", "-Wl,--gc-sections", "-l", "atomic"}},
                 ARCH_LOONGARCH64
+                };
+        }
+        else if(target_name == "mips64-unknown-linux-gnuabi64")
+        {
+            return TargetSpec {
+                "unix", "linux", "gnu", {CodegenMode::Gnu11, false, "mips64-unknown-linux-gnuabi64", BACKEND_C_OPTS_GNU},
+                ARCH_MIPS64
+                };
+        }
+        else if(target_name == "mips64-unknown-linux-muslabi64")
+        {
+            return TargetSpec {
+                "unix", "linux", "musl", {CodegenMode::Gnu11, false, "mips64-unknown-linux-muslabi64", BACKEND_C_OPTS_GNU},
+                ARCH_MIPS64
                 };
         }
         else if(target_name == "i586-pc-windows-gnu")

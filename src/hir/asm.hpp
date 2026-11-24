@@ -48,8 +48,8 @@ namespace AsmCommon {
         //arm_dreg,
         //arm_qreg,
         
-        //mips_reg,
-        //mips_freg,
+        mips_reg,
+        mips_freg,
         
         //nvptx_reg16,
         //nvptx_reg32,
@@ -119,6 +119,8 @@ namespace AsmCommon {
         case RegisterClass::riscv_freg: return "freg";
         case RegisterClass::loongarch_reg:  return "reg";
         case RegisterClass::loongarch_freg: return "freg";
+        case RegisterClass::mips_reg:   return "reg";
+        case RegisterClass::mips_freg:  return "freg";
         case RegisterClass::powerpc_reg:    return "reg";
         case RegisterClass::powerpc_reg_nonzero:    return "reg_nonzero";
         case RegisterClass::powerpc_freg:   return "freg";

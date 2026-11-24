@@ -239,6 +239,12 @@ namespace {
         if(str == "freg") return AsmCommon::RegisterClass::loongarch_freg;
         ERROR(sp, E0000, "Unknown register for loongarch64 - `" << str << "`");
     }
+    AsmCommon::RegisterClass get_reg_class_mips(const Span& sp, const RcString& str)
+    {
+        if(str == "reg" ) return AsmCommon::RegisterClass::mips_reg;
+        if(str == "freg") return AsmCommon::RegisterClass::mips_freg;
+        ERROR(sp, E0000, "Unknown register for mips - `" << str << "`");
+    }
     AsmCommon::RegisterClass get_reg_class_powerpc(const Span& sp, const RcString& str)
     {
         if(str == "reg"        ) return AsmCommon::RegisterClass::powerpc_reg;
@@ -263,6 +269,8 @@ namespace {
             return get_reg_class_loongarch(sp, str);
         if(Target_GetCurSpec().m_arch.m_name == "powerpc64" || Target_GetCurSpec().m_arch.m_name == "powerpc")
             return get_reg_class_powerpc(sp, str);
+        if(Target_GetCurSpec().m_arch.m_name == "mips64")
+            return get_reg_class_mips(sp, str);
         ERROR(sp, E0000, "Unknown architecture for asm!");
     }
 }

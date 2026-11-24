@@ -70,6 +70,12 @@
 #  else
 #   define DEFAULT_TARGET_NAME "riscv64gc-unknown-linux-musl"
 #  endif
+# elif defined(__mips64) && defined(__MIPSEB__) && _MIPS_SIM == _ABI64
+#  if defined(__USE_GNU)
+#   define DEFAULT_TARGET_NAME "mips64-unknown-linux-gnuabi64"
+#  else
+#   define DEFAULT_TARGET_NAME "mips64-unknown-linux-muslabi64"
+#  endif
 # elif defined(__loongarch__) && __loongarch_grlen == 64
 #  if defined(__USE_GNU)
 #   define DEFAULT_TARGET_NAME "loongarch64-unknown-linux-gnu"
