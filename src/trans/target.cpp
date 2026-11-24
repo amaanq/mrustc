@@ -81,6 +81,12 @@ const TargetArch ARCH_RISCV64 = {
     { /*atomic(u8)=*/true, true, true, true,  true },
     TargetArch::Alignments(2, 4, 8, 16, 4, 8, 8)
 };
+const TargetArch ARCH_LOONGARCH64 = {
+    "loongarch64",
+    64, false,
+    { /*atomic(u8)=*/true, true, true, true,  true },
+    TargetArch::Alignments(2, 4, 8, 16, 4, 8, 8)
+};
 TargetSpec  g_target;
 
 
@@ -174,6 +180,10 @@ namespace
                         else if( key_val.value.as_string() == ARCH_RISCV64.m_name )
                         {
                             rv.m_arch = ARCH_RISCV64;
+                        }
+                        else if( key_val.value.as_string() == ARCH_LOONGARCH64.m_name )
+                        {
+                            rv.m_arch = ARCH_LOONGARCH64;
                         }
                         else
                         {
@@ -507,6 +517,20 @@ namespace
             return TargetSpec {
                 "unix", "linux", "musl", {CodegenMode::Gnu11, false, "riscv64-unknown-linux-musl", BACKEND_C_OPTS_GNU},
                 ARCH_RISCV64
+                };
+        }
+        else if(target_name == "loongarch64-unknown-linux-gnu")
+        {
+            return TargetSpec {
+                "unix", "linux", "gnu", {CodegenMode::Gnu11, false, "loongarch64-unknown-linux-gnu", BACKEND_C_OPTS_GNU},
+                ARCH_LOONGARCH64
+                };
+        }
+        else if(target_name == "loongarch64-unknown-linux-musl")
+        {
+            return TargetSpec {
+                "unix", "linux", "musl", {CodegenMode::Gnu11, false, "loongarch64-unknown-linux-musl", BACKEND_C_OPTS_GNU},
+                ARCH_LOONGARCH64
                 };
         }
         else if(target_name == "i586-pc-windows-gnu")

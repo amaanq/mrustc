@@ -70,6 +70,12 @@
 #  else
 #   define DEFAULT_TARGET_NAME "riscv64gc-unknown-linux-musl"
 #  endif
+# elif defined(__loongarch__) && __loongarch_grlen == 64
+#  if defined(__USE_GNU)
+#   define DEFAULT_TARGET_NAME "loongarch64-unknown-linux-gnu"
+#  else
+#   define DEFAULT_TARGET_NAME "loongarch64-unknown-linux-musl"
+#  endif
 # else
 #  warning "Unable to detect a suitable default target (linux-gnu)"
 # endif
