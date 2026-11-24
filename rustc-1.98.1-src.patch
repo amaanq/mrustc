@@ -461,6 +461,18 @@
  #[unstable(feature = "stdarch_aarch64_sve", issue = "145052")]
  pub use self::sve2::*;
  
+--- library/stdarch/crates/core_arch/src/loongarch64/mod.rs
++++ library/stdarch/crates/core_arch/src/loongarch64/mod.rs
+@@ -1,8 +1,8 @@
+ //! `LoongArch64` intrinsics
+ 
++mod simd;
+ mod lasx;
+ mod lsx;
+-mod simd;
+ 
+ #[unstable(feature = "stdarch_loongarch", issue = "117427")]
+ pub use self::lasx::*;
 --- library/stdarch/crates/core_arch/src/x86/cpuid.rs
 +++ library/stdarch/crates/core_arch/src/x86/cpuid.rs
 @@ -62,6 +62,11 @@
