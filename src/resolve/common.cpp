@@ -237,11 +237,14 @@ namespace {
                 //ASSERT_BUG(sp, !base_nodes.empty(), "Super in empty path");
                 // Pop current non-anon module, then look up in anon modules
                 size_t i = 0;
-                while( i < base_nodes.size() && base_nodes[base_nodes.size() - i - 1].name().c_str()[0] == '#' )
+                for(unsigned n = 0; n < e.count; n ++)
                 {
+                    while( i < base_nodes.size() && base_nodes[base_nodes.size() - i - 1].name().c_str()[0] == '#' )
+                    {
+                        i += 1;
+                    }
                     i += 1;
                 }
-                i += 1;
                 ASSERT_BUG(sp, i <= base_nodes.size(), "");
                 const auto& start_mod = this->get_mod_by_true_path(base_nodes, base_nodes.size() - i);
                 return get_module_ast(start_mod, path, 0, ignore_last, out_path);
