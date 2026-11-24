@@ -6038,6 +6038,12 @@ namespace {
                         // loongarch
                         case AsmCommon::RegisterClass::loongarch_reg: m_of << "r"; break;
                         case AsmCommon::RegisterClass::loongarch_freg: m_of << "f"; break;
+                        // powerpc
+                        case AsmCommon::RegisterClass::powerpc_reg: m_of << "r"; break;
+                        case AsmCommon::RegisterClass::powerpc_reg_nonzero: m_of << "b"; break;
+                        case AsmCommon::RegisterClass::powerpc_freg: m_of << "f"; break;
+                        case AsmCommon::RegisterClass::powerpc_vreg: m_of << "v"; break;
+                        case AsmCommon::RegisterClass::powerpc_vsreg: m_of << "wa"; break;
                         }
                     TU_ARMA(Explicit, name) {
                         m_of << "r";
@@ -6086,6 +6092,12 @@ namespace {
                             // loongarch
                             case AsmCommon::RegisterClass::loongarch_reg: m_of << "r"; break;
                             case AsmCommon::RegisterClass::loongarch_freg: m_of << "f"; break;
+                            // powerpc
+                            case AsmCommon::RegisterClass::powerpc_reg: m_of << "r"; break;
+                            case AsmCommon::RegisterClass::powerpc_reg_nonzero: m_of << "b"; break;
+                            case AsmCommon::RegisterClass::powerpc_freg: m_of << "f"; break;
+                            case AsmCommon::RegisterClass::powerpc_vreg: m_of << "v"; break;
+                            case AsmCommon::RegisterClass::powerpc_vsreg: m_of << "wa"; break;
                             }
                         TU_ARMA(Explicit, name) {
                             auto it = ::std::find(outputs.begin(), outputs.end(), &r);

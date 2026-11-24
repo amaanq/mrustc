@@ -239,6 +239,15 @@ namespace {
         if(str == "freg") return AsmCommon::RegisterClass::loongarch_freg;
         ERROR(sp, E0000, "Unknown register for loongarch64 - `" << str << "`");
     }
+    AsmCommon::RegisterClass get_reg_class_powerpc(const Span& sp, const RcString& str)
+    {
+        if(str == "reg"        ) return AsmCommon::RegisterClass::powerpc_reg;
+        if(str == "reg_nonzero") return AsmCommon::RegisterClass::powerpc_reg_nonzero;
+        if(str == "freg"       ) return AsmCommon::RegisterClass::powerpc_freg;
+        if(str == "vreg"       ) return AsmCommon::RegisterClass::powerpc_vreg;
+        if(str == "vsreg"      ) return AsmCommon::RegisterClass::powerpc_vsreg;
+        ERROR(sp, E0000, "Unknown register for powerpc - `" << str << "`");
+    }
 
     AsmCommon::RegisterClass get_reg_class(const Span& sp, const RcString& str)
     {
@@ -252,6 +261,8 @@ namespace {
             return get_reg_class_aarch64(sp, str);
         if(Target_GetCurSpec().m_arch.m_name == "loongarch64")
             return get_reg_class_loongarch(sp, str);
+        if(Target_GetCurSpec().m_arch.m_name == "powerpc64" || Target_GetCurSpec().m_arch.m_name == "powerpc")
+            return get_reg_class_powerpc(sp, str);
         ERROR(sp, E0000, "Unknown architecture for asm!");
     }
 }

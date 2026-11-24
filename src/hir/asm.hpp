@@ -63,9 +63,11 @@ namespace AsmCommon {
         
         //hexagon_reg,
         
-        //powerpc_reg,
-        //powerpc_reg_nonzero,
-        //powerpc_freg,
+        powerpc_reg,
+        powerpc_reg_nonzero,
+        powerpc_freg,
+        powerpc_vreg,
+        powerpc_vsreg,
         
         //wasm32_local,
         
@@ -117,6 +119,11 @@ namespace AsmCommon {
         case RegisterClass::riscv_freg: return "freg";
         case RegisterClass::loongarch_reg:  return "reg";
         case RegisterClass::loongarch_freg: return "freg";
+        case RegisterClass::powerpc_reg:    return "reg";
+        case RegisterClass::powerpc_reg_nonzero:    return "reg_nonzero";
+        case RegisterClass::powerpc_freg:   return "freg";
+        case RegisterClass::powerpc_vreg:   return "vreg";
+        case RegisterClass::powerpc_vsreg:  return "vsreg";
         }
         throw "";
     }
