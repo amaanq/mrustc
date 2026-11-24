@@ -2942,6 +2942,55 @@ namespace {
                 m_mir_res = nullptr;
                 return ;
             }
+            // GCC names each loongarch builtin after LLVM's intrinsic, but types its vectors by element where stdarch
+            // passes its own structs, which -flax-vector-conversions lets through once they are copied into a GCC vector
+            if( m_compiler == Compiler::Gcc && p.m_data.is_Generic() && llvm_name.rfind("llvm.loongarch.", 0) == 0 )
+            {
+                ::std::string   builtin = llvm_name.substr(sizeof("llvm.loongarch.") - 1);
+                bool is_simd = builtin.rfind("lsx.", 0) == 0 || builtin.rfind("lasx.", 0) == 0;
+                builtin = (is_simd ? "__builtin_" : "__builtin_loongarch_") + builtin;
+                ::std::replace(builtin.begin(), builtin.end(), '.', '_');
+
+                ::std::stringstream decls;
+                ::std::stringstream call;
+                call << builtin << "(";
+                for(size_t i = 0; i < item.m_args.size(); i ++)
+                {
+                    const auto& ty = item.m_args[i].second;
+                    call << (i > 0 ? ", " : "");
+                    if( ty.data().is_Path() ) {
+                        decls << "__typeof__(la_p" << i << ") la_a" << i << " = (la_p" << i << "); ";
+                        decls << "long long __attribute__((vector_size(sizeof(la_a" << i << ")))) la_v" << i << "; memcpy(&la_v" << i << ", &la_a" << i << ", sizeof(la_v" << i << ")); ";
+                        call << "la_v" << i;
+                    }
+                    else if( ty.data().is_Pointer() ) {
+                        call << "(void*)(la_p" << i << ")";
+                    }
+                    else {
+                        call << "(la_p" << i << ")";
+                    }
+                }
+                call << ")";
+
+                m_of << "#define " << Trans_Mangle(p) << "(";
+                for(size_t i = 0; i < item.m_args.size(); i ++)
+                    m_of << (i > 0 ? ", " : "") << "la_p" << i;
+                m_of << ") ({ " << decls.str();
+                if( item.m_return == ::HIR::TypeRef::new_unit() ) {
+                    m_of << call.str() << "; })\n";
+                }
+                else if( item.m_return.data().is_Path() ) {
+                    m_of << "__typeof__(" << call.str() << ") la_r = " << call.str() << "; ";
+                    emit_ctype(item.m_return, FMT_CB(ss, ss << "la_rv";));
+                    m_of << "; memcpy(&la_rv, &la_r, sizeof(la_rv)); la_rv; })\n";
+                }
+                else {
+                    emit_ctype(item.m_return, FMT_CB(ss, ss << "la_rv";));
+                    m_of << " = " << call.str() << "; la_rv; })\n";
+                }
+                m_mir_res = nullptr;
+                return ;
+            }
             // For MSVC, make a static wrapper that goes and calls the actual function
             if( item.m_linkage.name.rfind("llvm.", 0) == 0 )
             {
@@ -6166,6 +6215,18 @@ namespace {
                     extensions += name;
                 }
                 m_of << "__attribute__((target(\"" << arch << extensions << "\"))) ";
+            }
+            // la64v1.0 already has f, d and LSX, and GCC's target attribute has no spelling for lbt, lvz or ual
+            if( m_compiler == Compiler::Gcc && Target_GetCurSpec().m_arch.m_name == "loongarch64" )
+            {
+                static const char* gcc_names[] = { "lasx", "frecipe", "div32", "lam-bh", "lamcas", "ld-seq-sa", "scq" };
+                ::std::string   features;
+                for(const auto& feature : item.m_markings.target_features)
+                    for(const char* name : gcc_names)
+                        if( feature == name )
+                            features += (features.empty() ? "" : ",") + ::std::string(name);
+                if( !features.empty() )
+                    m_of << "__attribute__((target(\"" << features << "\"))) ";
             }
             auto cb = FMT_CB(ss,
                 // TODO: Cleaner ABI handling

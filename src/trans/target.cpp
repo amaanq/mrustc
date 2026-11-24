@@ -522,14 +522,14 @@ namespace
         else if(target_name == "loongarch64-unknown-linux-gnu")
         {
             return TargetSpec {
-                "unix", "linux", "gnu", {CodegenMode::Gnu11, false, "loongarch64-unknown-linux-gnu", BACKEND_C_OPTS_GNU},
+                "unix", "linux", "gnu", {CodegenMode::Gnu11, false, "loongarch64-unknown-linux-gnu", {"-ffunction-sections", "-pthread", "-flax-vector-conversions"}, {"-Wl,--start-group"}, {"-Wl,--end-group", "-Wl,--gc-sections", "-l", "atomic"}},
                 ARCH_LOONGARCH64
                 };
         }
         else if(target_name == "loongarch64-unknown-linux-musl")
         {
             return TargetSpec {
-                "unix", "linux", "musl", {CodegenMode::Gnu11, false, "loongarch64-unknown-linux-musl", BACKEND_C_OPTS_GNU},
+                "unix", "linux", "musl", {CodegenMode::Gnu11, false, "loongarch64-unknown-linux-musl", {"-ffunction-sections", "-pthread", "-flax-vector-conversions"}, {"-Wl,--start-group"}, {"-Wl,--end-group", "-Wl,--gc-sections", "-l", "atomic"}},
                 ARCH_LOONGARCH64
                 };
         }
