@@ -74,7 +74,7 @@ else
 endif
 RUST_SRC_HELLO := ../samples/hello.rs
 
-RUSTC_ARCH := $(firstword $(subst -, ,$(RUSTC_TARGET)))
+RUSTC_ARCH := $(patsubst riscv64gc,riscv64,$(firstword $(subst -, ,$(RUSTC_TARGET))))
 
 OUTDIR := output$(OUTDIR_SUF)/
 # Stage 1: standard library built with `rustc_m` (using minicargo)

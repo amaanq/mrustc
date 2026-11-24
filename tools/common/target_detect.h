@@ -66,9 +66,9 @@
 #  endif
 # elif defined(__riscv) && __riscv_xlen == 64
 #  if defined(__USE_GNU)
-#   define DEFAULT_TARGET_NAME "riscv64-unknown-linux-gnu"
+#   define DEFAULT_TARGET_NAME "riscv64gc-unknown-linux-gnu"
 #  else
-#   define DEFAULT_TARGET_NAME "riscv64-unknown-linux-musl"
+#   define DEFAULT_TARGET_NAME "riscv64gc-unknown-linux-musl"
 #  endif
 # else
 #  warning "Unable to detect a suitable default target (linux-gnu)"

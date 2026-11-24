@@ -196,7 +196,7 @@ else ifeq ($(OS),Windows_NT)
 else
   RUSTC_TARGET ?= x86_64-unknown-linux-gnu
 endif
-RUSTC_ARCH := $(firstword $(subst -, ,$(RUSTC_TARGET)))
+RUSTC_ARCH := $(patsubst riscv64gc,riscv64,$(firstword $(subst -, ,$(RUSTC_TARGET))))
 # Directory for minicargo build script overrides
 OVERRIDE_DIR := script-overrides/$(RUSTC_CHANNEL)-$(RUSTC_VERSION)$(OVERRIDE_SUFFIX)/
 

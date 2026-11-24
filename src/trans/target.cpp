@@ -495,14 +495,14 @@ namespace
                 ARCH_POWERPC64LE
                 };
         }
-        else if(target_name == "riscv64-unknown-linux-gnu")
+        else if(target_name == "riscv64-unknown-linux-gnu" || target_name == "riscv64gc-unknown-linux-gnu")
         {
             return TargetSpec {
                 "unix", "linux", "gnu", {CodegenMode::Gnu11, false, "riscv64-unknown-linux-gnu", BACKEND_C_OPTS_GNU},
                 ARCH_RISCV64
                 };
         }
-        else if(target_name == "riscv64-unknown-linux-musl")
+        else if(target_name == "riscv64-unknown-linux-musl" || target_name == "riscv64gc-unknown-linux-musl")
         {
             return TargetSpec {
                 "unix", "linux", "musl", {CodegenMode::Gnu11, false, "riscv64-unknown-linux-musl", BACKEND_C_OPTS_GNU},
