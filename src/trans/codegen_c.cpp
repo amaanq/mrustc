@@ -385,6 +385,24 @@ namespace {
                     << "\treturn ((v&0xFFFFFFFF) == 0 ? __builtin_ctz(v>>32) + 32 : __builtin_ctz(v));\n"
                     << "}\n"
                     ;
+                // Without Zbb, GCC lowers these to calls to __bswapsi2 and __bswapdi2, which compiler_builtins
+                // implements with swap_bytes, so the call would recurse into itself
+                if( Target_GetCurSpec().m_arch.m_name == "riscv64" )
+                {
+                    m_of
+                        << "static inline uint32_t mrustc_bswap32(uint32_t v) {"
+                        << " v = ((v >> 8) & 0x00FF00FFu) | ((v & 0x00FF00FFu) << 8);"
+                        << " return (v >> 16) | (v << 16);"
+                        << " }\n"
+                        << "static inline uint64_t mrustc_bswap64(uint64_t v) {"
+                        << " v = ((v >> 8) & 0x00FF00FF00FF00FFull) | ((v & 0x00FF00FF00FF00FFull) << 8);"
+                        << " v = ((v >> 16) & 0x0000FFFF0000FFFFull) | ((v & 0x0000FFFF0000FFFFull) << 16);"
+                        << " return (v >> 32) | (v << 32);"
+                        << " }\n"
+                        << "#define __builtin_bswap32 mrustc_bswap32\n"
+                        << "#define __builtin_bswap64 mrustc_bswap64\n"
+                        ;
+                }
                 // Atomic hackery
                 for(int sz = 8; sz <= 64; sz *= 2)
                 {
