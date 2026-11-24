@@ -57,6 +57,9 @@ namespace AsmCommon {
         
         riscv_reg,
         riscv_freg,
+
+        loongarch_reg,
+        loongarch_freg,
         
         //hexagon_reg,
         
@@ -112,6 +115,8 @@ namespace AsmCommon {
         case RegisterClass::aarch64_vreg_low16: return "vreg_low16";
         case RegisterClass::riscv_reg:  return "reg";
         case RegisterClass::riscv_freg: return "freg";
+        case RegisterClass::loongarch_reg:  return "reg";
+        case RegisterClass::loongarch_freg: return "freg";
         }
         throw "";
     }

@@ -5986,6 +5986,9 @@ namespace {
                         // riscv
                         case AsmCommon::RegisterClass::riscv_reg: m_of << "r"; break;
                         case AsmCommon::RegisterClass::riscv_freg: m_of << "f"; break;
+                        // loongarch
+                        case AsmCommon::RegisterClass::loongarch_reg: m_of << "r"; break;
+                        case AsmCommon::RegisterClass::loongarch_freg: m_of << "f"; break;
                         }
                     TU_ARMA(Explicit, name) {
                         m_of << "r";
@@ -6031,6 +6034,9 @@ namespace {
                             // riscv
                             case AsmCommon::RegisterClass::riscv_reg: m_of << "r"; break;
                             case AsmCommon::RegisterClass::riscv_freg: m_of << "f"; break;
+                            // loongarch
+                            case AsmCommon::RegisterClass::loongarch_reg: m_of << "r"; break;
+                            case AsmCommon::RegisterClass::loongarch_freg: m_of << "f"; break;
                             }
                         TU_ARMA(Explicit, name) {
                             auto it = ::std::find(outputs.begin(), outputs.end(), &r);
