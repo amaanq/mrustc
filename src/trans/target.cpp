@@ -498,6 +498,13 @@ namespace
                 ARCH_POWERPC64
                 };
         }
+        else if(target_name == "powerpc64-unknown-linux-musl")
+        {
+            return TargetSpec {
+                "unix", "linux", "musl", {CodegenMode::Gnu11, false, "powerpc64-unknown-linux-musl", BACKEND_C_OPTS_GNU},
+                ARCH_POWERPC64
+                };
+        }
         else if(target_name == "powerpc64le-unknown-linux-gnu")
         {
             return TargetSpec {
