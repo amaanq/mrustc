@@ -1644,6 +1644,11 @@ void Parse_Use_Root(TokenStream& lex, ::std::vector<AST::UseItem::Ent>& entries)
     {
     case TOK_RWORD_SELF:
         path = AST::Path::new_self( {} );    // relative path
+        if( lex.getTokenIf(TOK_RWORD_AS) ) {
+            auto name = get_optional_ident(lex);
+            entries.push_back({ lex.point_span(), AST::Path(path), ::std::move(name) });
+            return;
+        }
         GET_CHECK_TOK(tok, lex, TOK_DOUBLE_COLON);
         break;
     case TOK_RWORD_SUPER: {
