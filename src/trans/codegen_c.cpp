@@ -8043,14 +8043,18 @@ namespace {
                         case ::HIR::CoreType::I16:  rv.ty = Signed; break;
                         case ::HIR::CoreType::I32:  rv.ty = Signed; break;
                         case ::HIR::CoreType::I64:  rv.ty = Signed; break;
-                        //case ::HIR::CoreType::I128: rv.ty = Signed; break;
+                        case ::HIR::CoreType::I128:
+                            if( !self.m_options.emulated_i128 ) { rv.ty = Signed; break; }
+                            MIR_BUG(*self.m_mir_res, "Invalid SIMD type inner (emulated i128) - " << ty_val);
                         case ::HIR::CoreType::U8:   rv.ty = Unsigned; break;
                         case ::HIR::CoreType::U16:  rv.ty = Unsigned; break;
                         case ::HIR::CoreType::U32:  rv.ty = Unsigned; break;
                         case ::HIR::CoreType::U64:  rv.ty = Unsigned; break;
                         case ::HIR::CoreType::Isize: rv.ty = Signed; break;
                         case ::HIR::CoreType::Usize: rv.ty = Unsigned; break;
-                        //case ::HIR::CoreType::U128: rv.ty = Unsigned; break;
+                        case ::HIR::CoreType::U128:
+                            if( !self.m_options.emulated_i128 ) { rv.ty = Unsigned; break; }
+                            MIR_BUG(*self.m_mir_res, "Invalid SIMD type inner (emulated u128) - " << ty_val);
                         case ::HIR::CoreType::F16:  rv.ty = Float;  break;
                         case ::HIR::CoreType::F32:  rv.ty = Float;  break;
                         case ::HIR::CoreType::F64:  rv.ty = Float;  break;
@@ -8300,7 +8304,12 @@ namespace {
                     }
                     else if( name_strip == "simd_ctlz" ) {
                         m_of << "for(int i = 0; i < " << info.count << "; i++) "; out_lane(info); m_of << " = ";
-                        m_of << "("; lane(info, e.args.at(0)); m_of << " == 0 ? " << bits_of(info) << " : __builtin_clzll((uint64_t)("; utype(info); m_of << ")"; lane(info, e.args.at(0)); m_of << ") - " << 64 - bits_of(info) << ")";
+                        if( info.item_size == 16 ) {
+                            m_of << "intrinsic_ctlz_u128((uint128_t)"; lane(info, e.args.at(0)); m_of << ")";
+                        }
+                        else {
+                            m_of << "("; lane(info, e.args.at(0)); m_of << " == 0 ? " << bits_of(info) << " : __builtin_clzll((uint64_t)("; utype(info); m_of << ")"; lane(info, e.args.at(0)); m_of << ") - " << 64 - bits_of(info) << ")";
+                        }
                     }
                     else if( name_strip == "simd_saturating_add" || name_strip == "simd_saturating_sub" ) {
                         bool is_add = name_strip == "simd_saturating_add";
