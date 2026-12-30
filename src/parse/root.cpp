@@ -2369,6 +2369,11 @@ namespace {
                 mp.ents = mod_path.nodes;
                 mrp->m_hygiene.set_mod_path(::std::move(mp));
                 mrp->m_is_macro_item = true;
+                if( const auto* a = meta_items.get("rustc_macro_transparency") ) {
+                    if( a->data().size() == 2 && a->data()[0].tok() == TOK_EQUAL && a->data()[1].tok().type() == TOK_STRING && a->data()[1].tok().str() == "transparent" ) {
+                        mrp->m_is_transparent = true;
+                    }
+                }
             }
 
             item_name = name;

@@ -595,6 +595,7 @@
             m_out.write_tag(static_cast<unsigned int>(mac.m_edition));
             assert(!mac.is_empty());
             m_out.write_bool(mac.m_is_macro_item);
+            m_out.write_bool(mac.m_is_transparent);
             serialise_vec(mac.m_rules);
             serialise_vec(mac.m_derive_rules);
             serialise(mac.m_hygiene);

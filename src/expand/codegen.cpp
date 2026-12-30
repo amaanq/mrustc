@@ -193,6 +193,9 @@ class CHandler_Repr:
                     s->m_markings.align_value = v.truncate_u64();
                     lex.getTokenCheck(TOK_PAREN_CLOSE);
                 }
+                else if( repr_type == "Rust" ) {
+                    // Default Rust representation
+                }
                 else if( repr_type == "no_niche" ) {
                     // TODO: rust-lang/rust#68303 happens with UnsafeCell and niche optionisations
                     // - Would mrustc also have this?
@@ -666,6 +669,20 @@ class CHandler_Unsafe:
                 }
                 else {
                     ERROR(sp, E0000, "#[unsafe(" << ident << ")] on bad item: " << i.tag_str());
+                }
+            }
+            else if( ident == "ffi_pure" || ident == "rustc_allow_lifetime_dependent_specialization" ) {
+                // Hints/lints mrustc does not need to check
+            }
+            else if( ident == "force_target_feature" ) {
+                if( lex.lookahead(0) == TOK_PAREN_OPEN ) {
+                    lex.getTokenCheck(TOK_PAREN_OPEN);
+                    for(unsigned d = 1; d > 0; ) {
+                        auto t = lex.getToken();
+                        if(t == TOK_PAREN_OPEN) d++;
+                        else if(t == TOK_PAREN_CLOSE) d--;
+                        else if(t == TOK_EOF) break;
+                    }
                 }
             }
             else if( ident == "ffi_const" ) {

@@ -194,6 +194,7 @@ public:
     bool m_exported = false;
 
     bool m_is_macro_item = false;
+    bool m_is_transparent = false;
 
     /// Crate that defined this macro
     /// - Populated on deserialise if not already set

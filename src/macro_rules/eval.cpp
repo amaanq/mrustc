@@ -483,6 +483,8 @@ class MacroExpander:
     ::std::unique_ptr<TTStreamO> m_ttstream;
     AST::Edition    m_source_edition;
     bool m_is_macro_item;
+    bool m_is_transparent;
+    Ident::Hygiene  m_parent_hygiene;
     Ident::Hygiene  m_hygiene;
 
 public:
@@ -493,7 +495,9 @@ public:
         const Span& sp,
         AST::Edition edition,
         bool is_macro_item,
+        bool is_transparent,
         const Ident::Hygiene& parent_hygiene,
+        const Ident::Hygiene& inv_hygiene,
         const ::std::vector<MacroExpansionEnt>& contents,
         ParameterMappings mappings,
         RcString crate_name,
@@ -509,7 +513,9 @@ public:
         m_state( contents, m_mappings ),
         m_source_edition( source_edition ),
         m_is_macro_item(is_macro_item),
-        m_hygiene( Ident::Hygiene::new_scope_chained(parent_hygiene) )
+        m_is_transparent(is_transparent),
+        m_parent_hygiene(parent_hygiene),
+        m_hygiene( is_transparent ? inv_hygiene : Ident::Hygiene::new_scope_chained(parent_hygiene) )
     {
     }
 
@@ -647,6 +653,7 @@ static ::std::unique_ptr<TokenStream> Macro_InvokeArms(const RcString& name, con
     DEBUG("rules.m_source_crate = " << rules.m_source_crate);
     DEBUG("rules.m_hygiene = " << rules.m_hygiene);
 
+    Ident::Hygiene inv_hygiene = input.hygiene();
     ParameterMappings   bound_tts;
     unsigned int    rule_index = Macro_InvokeRules_MatchPattern(sp, arms, mv$(input), crate, mod,  bound_tts);
 
@@ -657,13 +664,11 @@ static ::std::unique_ptr<TokenStream> Macro_InvokeArms(const RcString& name, con
     {
         DEBUG("- #" << i << " " << rule.m_param_names.at(i) << " = [" << bound_tts.mappings()[i] << "]");
     }
-    //bound_tts.dump();
 
-    // Run through the expansion counting the number of times each fragment is used
     Macro_InvokeRules_CountSubstUses(bound_tts, rule.m_contents);
 
     TokenStream* ret_ptr = new MacroExpander(
-        name, sp, crate.m_edition, rules.m_is_macro_item, rules.m_hygiene, rule.m_contents, mv$(bound_tts), rules.m_source_crate == "" ? crate.m_crate_name_real : rules.m_source_crate,
+        name, sp, crate.m_edition, rules.m_is_macro_item, rules.m_is_transparent, rules.m_hygiene, inv_hygiene, rule.m_contents, mv$(bound_tts), rules.m_source_crate == "" ? crate.m_crate_name_real : rules.m_source_crate,
         rules.m_edition
         );
 
@@ -2391,7 +2396,7 @@ Token MacroExpander::realGetToken()
                 // Rewrite the hygiene of an ident such that idents in the macro explicitly are unique for each expansion
                 // - Appears to be a valid option.
                 auto ident = e.ident();
-                if( ident.hygiene == m_hygiene.get_parent() || m_is_macro_item )
+                if( ident.hygiene == m_parent_hygiene || m_is_macro_item || m_is_transparent )
                 {
                     ident.hygiene = m_hygiene;
                 }
@@ -2402,7 +2407,7 @@ Token MacroExpander::realGetToken()
             case TOK_BYTESTRING:
             case TOK_STRING: {
                 auto h = e.str_hygiene();
-                if( h == m_hygiene.get_parent() || m_is_macro_item )
+                if( h == m_parent_hygiene || m_is_macro_item || m_is_transparent )
                 {
                     h = m_hygiene;
                 }

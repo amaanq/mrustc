@@ -362,9 +362,44 @@ class CBuiltinMacroHandler:
     }
 };
 
+class CMacroTransparencyHandler:
+    public ExpandDecorator
+{
+    AttrStage stage() const override { return AttrStage::Pre; }
+    void handle(const Span& sp, const AST::Attribute& mi, ::AST::Crate& crate, const AST::AbsolutePath& path, AST::Module& mod, size_t /*mod_idx*/, slice<const AST::Attribute> attrs, const AST::Visibility& vis, AST::Item& i) const override
+    {
+        auto mode = mi.parse_equals_string(crate, mod);
+        if( mode != "transparent" ) {
+            return;
+        }
+        if( i.is_Macro() ) {
+            if( i.as_Macro() ) {
+                i.as_Macro()->m_is_transparent = true;
+            }
+        }
+        else if( i.is_MacroInv() ) {
+            const auto& e = i.as_MacroInv();
+            if( e.path().is_trivial() && e.path().as_trivial() == "macro_rules" ) {
+                const auto& name = e.input_ident();
+                auto it = ::std::find_if( mod.macros().begin(), mod.macros().end(), [&](const auto& x){ return x.name == name; } );
+                if( it != mod.macros().end() ) {
+                    it->data->m_is_transparent = true;
+                }
+                else {
+                    auto it2 = ::std::find_if( crate.m_root_module.macros().begin(), crate.m_root_module.macros().end(), [&](const auto& x){ return x.name == name; } );
+                    if( it2 != crate.m_root_module.macros().end() ) {
+                        it2->data->m_is_transparent = true;
+                    }
+                }
+            }
+        }
+    }
+};
+
 STATIC_MACRO("macro_rules", CMacroRulesExpander);
 STATIC_DECORATOR("macro_use", CMacroUseHandler);
 STATIC_DECORATOR("macro_export", CMacroExportHandler);
 STATIC_DECORATOR("macro_reexport", CMacroReexportHandler);
 STATIC_DECORATOR("rustc_builtin_macro", CBuiltinMacroHandler);
+STATIC_DECORATOR("rustc_macro_transparency", CMacroTransparencyHandler);
 

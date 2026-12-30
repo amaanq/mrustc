@@ -249,12 +249,24 @@ class CCfgSelectExpander:
             else {
                 // 1.96 - an expression arm, `cfg => expr,`
                 std::vector<TokenTree>  toks;
-                while( lex.lookahead(0) != TOK_COMMA && lex.lookahead(0) != TOK_EOF )
+                unsigned angle_depth = 0;
+                while( (angle_depth > 0 || lex.lookahead(0) != TOK_COMMA) && lex.lookahead(0) != TOK_EOF )
                 {
+                    if( lex.lookahead(0) == TOK_DOUBLE_COLON && lex.lookahead(1) == TOK_LT ) {
+                        toks.push_back( Parse_TT(lex, false) );
+                        toks.push_back( Parse_TT(lex, false) );
+                        angle_depth++;
+                        continue;
+                    }
+                    if( angle_depth > 0 ) {
+                        if( lex.lookahead(0) == TOK_LT ) angle_depth++;
+                        else if( lex.lookahead(0) == TOK_GT ) angle_depth--;
+                        else if( lex.lookahead(0) == TOK_DOUBLE_GT ) angle_depth = angle_depth >= 2 ? angle_depth - 2 : 0;
+                    }
                     bool was_brace = lex.lookahead(0) == TOK_BRACE_OPEN;
                     toks.push_back( Parse_TT(lex, false) );
                     // A block-like arm needs no comma, and nothing in an expression follows `}` with `_ =>` or a cfg predicate
-                    if( was_brace && ((lex.lookahead(0) == TOK_UNDERSCORE && lex.lookahead(1) == TOK_FATARROW) || lex.lookahead(0) == TOK_IDENT) )
+                    if( angle_depth == 0 && was_brace && ((lex.lookahead(0) == TOK_UNDERSCORE && lex.lookahead(1) == TOK_FATARROW) || lex.lookahead(0) == TOK_IDENT) )
                         break;
                 }
                 lex.getTokenIf(TOK_COMMA);
