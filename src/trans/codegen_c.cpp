@@ -6047,6 +6047,11 @@ namespace {
                         // mips
                         case AsmCommon::RegisterClass::mips_reg: m_of << "r"; break;
                         case AsmCommon::RegisterClass::mips_freg: m_of << "f"; break;
+                        case AsmCommon::RegisterClass::s390x_reg: m_of << "d"; break;
+                        case AsmCommon::RegisterClass::s390x_reg_addr: m_of << "a"; break;
+                        case AsmCommon::RegisterClass::s390x_freg: m_of << "f"; break;
+                        case AsmCommon::RegisterClass::s390x_vreg: m_of << "v"; break;
+                        case AsmCommon::RegisterClass::s390x_areg: m_of << "r"; break;
                         }
                     TU_ARMA(Explicit, name) {
                         m_of << "r";
@@ -6104,6 +6109,11 @@ namespace {
                             // mips
                             case AsmCommon::RegisterClass::mips_reg: m_of << "r"; break;
                             case AsmCommon::RegisterClass::mips_freg: m_of << "f"; break;
+                            case AsmCommon::RegisterClass::s390x_reg: m_of << "d"; break;
+                            case AsmCommon::RegisterClass::s390x_reg_addr: m_of << "a"; break;
+                            case AsmCommon::RegisterClass::s390x_freg: m_of << "f"; break;
+                            case AsmCommon::RegisterClass::s390x_vreg: m_of << "v"; break;
+                            case AsmCommon::RegisterClass::s390x_areg: m_of << "r"; break;
                             }
                         TU_ARMA(Explicit, name) {
                             auto it = ::std::find(outputs.begin(), outputs.end(), &r);

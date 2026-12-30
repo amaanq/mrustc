@@ -68,6 +68,12 @@ namespace AsmCommon {
         powerpc_freg,
         powerpc_vreg,
         powerpc_vsreg,
+
+        s390x_reg,
+        s390x_reg_addr,
+        s390x_freg,
+        s390x_vreg,
+        s390x_areg,
         
         //wasm32_local,
         
@@ -126,6 +132,11 @@ namespace AsmCommon {
         case RegisterClass::powerpc_freg:   return "freg";
         case RegisterClass::powerpc_vreg:   return "vreg";
         case RegisterClass::powerpc_vsreg:  return "vsreg";
+        case RegisterClass::s390x_reg:      return "reg";
+        case RegisterClass::s390x_reg_addr: return "reg_addr";
+        case RegisterClass::s390x_freg:     return "freg";
+        case RegisterClass::s390x_vreg:     return "vreg";
+        case RegisterClass::s390x_areg:     return "areg";
         }
         throw "";
     }

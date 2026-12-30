@@ -99,6 +99,12 @@ const TargetArch ARCH_LOONGARCH64 = {
     { /*atomic(u8)=*/true, true, true, true,  true },
     TargetArch::Alignments(2, 4, 8, 16, 4, 8, 8)
 };
+const TargetArch ARCH_S390X = {
+    "s390x",
+    64, true,
+    { /*atomic(u8)=*/true, true, true, true,  true },
+    TargetArch::Alignments(2, 4, 8, 8, 4, 8, 8)
+};
 TargetSpec  g_target;
 
 
@@ -200,6 +206,10 @@ namespace
                         else if( key_val.value.as_string() == ARCH_MIPS64.m_name )
                         {
                             rv.m_arch = ARCH_MIPS64;
+                        }
+                        else if( key_val.value.as_string() == ARCH_S390X.m_name )
+                        {
+                            rv.m_arch = ARCH_S390X;
                         }
                         else
                         {
@@ -603,6 +613,20 @@ namespace
             return TargetSpec {
                 "unix", "linux", "musl", {CodegenMode::Gnu11, false, "mips64el-unknown-linux-muslabi64", BACKEND_C_OPTS_GNU},
                 ARCH_MIPS64EL
+                };
+        }
+        else if(target_name == "s390x-unknown-linux-gnu")
+        {
+            return TargetSpec {
+                "unix", "linux", "gnu", {CodegenMode::Gnu11, false, "s390x-unknown-linux-gnu", {"-ffunction-sections", "-pthread", "-march=z10"}, {"-Wl,--start-group"}, {"-Wl,--end-group", "-Wl,--gc-sections", "-l", "atomic"}},
+                ARCH_S390X
+                };
+        }
+        else if(target_name == "s390x-unknown-linux-musl")
+        {
+            return TargetSpec {
+                "unix", "linux", "musl", {CodegenMode::Gnu11, false, "s390x-unknown-linux-musl", {"-ffunction-sections", "-pthread", "-march=z10"}, {"-Wl,--start-group"}, {"-Wl,--end-group", "-Wl,--gc-sections", "-l", "atomic"}},
+                ARCH_S390X
                 };
         }
         else if(target_name == "i586-pc-windows-gnu")

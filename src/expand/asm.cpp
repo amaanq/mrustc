@@ -254,6 +254,15 @@ namespace {
         if(str == "vsreg"      ) return AsmCommon::RegisterClass::powerpc_vsreg;
         ERROR(sp, E0000, "Unknown register for powerpc - `" << str << "`");
     }
+    AsmCommon::RegisterClass get_reg_class_s390x(const Span& sp, const RcString& str)
+    {
+        if(str == "reg"     ) return AsmCommon::RegisterClass::s390x_reg;
+        if(str == "reg_addr") return AsmCommon::RegisterClass::s390x_reg_addr;
+        if(str == "freg"    ) return AsmCommon::RegisterClass::s390x_freg;
+        if(str == "vreg"    ) return AsmCommon::RegisterClass::s390x_vreg;
+        if(str == "areg"    ) return AsmCommon::RegisterClass::s390x_areg;
+        ERROR(sp, E0000, "Unknown register for s390x - `" << str << "`");
+    }
 
     AsmCommon::RegisterClass get_reg_class(const Span& sp, const RcString& str)
     {
@@ -271,6 +280,8 @@ namespace {
             return get_reg_class_powerpc(sp, str);
         if(Target_GetCurSpec().m_arch.m_name == "mips64")
             return get_reg_class_mips(sp, str);
+        if(Target_GetCurSpec().m_arch.m_name == "s390x")
+            return get_reg_class_s390x(sp, str);
         ERROR(sp, E0000, "Unknown architecture for asm!");
     }
 }

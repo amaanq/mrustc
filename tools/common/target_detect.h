@@ -88,6 +88,12 @@
 #  else
 #   define DEFAULT_TARGET_NAME "loongarch64-unknown-linux-musl"
 #  endif
+# elif defined(__s390x__)
+#  if defined(__USE_GNU)
+#   define DEFAULT_TARGET_NAME "s390x-unknown-linux-gnu"
+#  else
+#   define DEFAULT_TARGET_NAME "s390x-unknown-linux-musl"
+#  endif
 # else
 #  warning "Unable to detect a suitable default target (linux-gnu)"
 # endif
