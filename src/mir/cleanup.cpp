@@ -928,7 +928,14 @@ bool MIR_Cleanup_Unsize_GetMetadata(const ::MIR::TypeResolve& state, MirMutator&
     if( dst_ty.data().is_Borrow() )
     {
         MIR_ASSERT(state, src_ty.data().is_Borrow(), "CoerceUnsized to Borrow must have a Borrow source - " << src_ty << " to " << dst_ty);
+        const auto& dte = dst_ty.data().as_Borrow();
         const auto& ste = src_ty.data().as_Borrow();
+        if( dte.inner == ste.inner )
+        {
+            if( dte.type == ste.type )
+                return ::MIR::RValue::make_Use(mv$(value));
+            return ::MIR::RValue::make_Borrow({ dte.type, false, ::MIR::LValue::new_Deref(mv$(value)) });
+        }
 
         return MIR_Cleanup_Unsize(state, mutator, dst_ty, ste.inner, mv$(value));
     }

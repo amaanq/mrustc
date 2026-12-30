@@ -105,7 +105,7 @@ namespace {
             rv = ::MIR::LValue::new_Field(mv$(rv), 0);   // .state
             rv = ::MIR::LValue::new_Downcast(mv$(rv), 1);   // .value (From MaybeUninit)
             rv = ::MIR::LValue::new_Field(mv$(rv), 0);   // .value (From ManuallyDrop)
-            if( TARGETVER_LEAST_1_96 ) rv = ::MIR::LValue::new_Field(mv$(rv), 0);   // .0 (From MaybeDangling, 1.96)
+            if( TARGETVER_LEAST_1_96 && TARGETVER_MOST_1_98 ) rv = ::MIR::LValue::new_Field(mv$(rv), 0);   // .0 (From MaybeDangling, 1.96..=1.98)
             rv = ::MIR::LValue::new_Field(mv$(rv), 0);   // .idx
             return rv;
         }
@@ -172,7 +172,7 @@ namespace {
                 slot.m_wrappers.push_back(::MIR::LValue::Wrapper::new_Field(0));    // Get state field
                 slot.m_wrappers.push_back(::MIR::LValue::Wrapper::new_Downcast(1));   // .value (From MaybeUninit)
                 slot.m_wrappers.push_back(::MIR::LValue::Wrapper::new_Field(0));   // .value (From ManuallyDrop)
-                if( TARGETVER_LEAST_1_96 ) slot.m_wrappers.push_back(::MIR::LValue::Wrapper::new_Field(0));   // .0 (From MaybeDangling, 1.96)
+                if( TARGETVER_LEAST_1_96 && TARGETVER_MOST_1_98 ) slot.m_wrappers.push_back(::MIR::LValue::Wrapper::new_Field(0));   // .0 (From MaybeDangling, 1.96..=1.98)
                 slot.m_wrappers.push_back(::MIR::LValue::Wrapper::new_Field(drop_state_field_idx));    // drop flag bitset
                 for(const auto& flag_mapping : drop_flag_mapping) {
                     auto i = out_builder.new_drop_flag(false);
@@ -231,7 +231,7 @@ namespace {
             stmt_idx_lv = ::MIR::LValue::new_Field(mv$(stmt_idx_lv), 0);   // .state
             stmt_idx_lv = ::MIR::LValue::new_Downcast(mv$(stmt_idx_lv), 1);   // .value (From MaybeUninit)
             stmt_idx_lv = ::MIR::LValue::new_Field(mv$(stmt_idx_lv), 0);   // .value (From ManuallyDrop)
-            if( TARGETVER_LEAST_1_96 ) stmt_idx_lv = ::MIR::LValue::new_Field(mv$(stmt_idx_lv), 0);   // .0 (From MaybeDangling, 1.96)
+            if( TARGETVER_LEAST_1_96 && TARGETVER_MOST_1_98 ) stmt_idx_lv = ::MIR::LValue::new_Field(mv$(stmt_idx_lv), 0);   // .0 (From MaybeDangling, 1.96..=1.98)
             stmt_idx_lv = ::MIR::LValue::new_Field(mv$(stmt_idx_lv), 0);   // .idx
             out_builder.end_block( ::MIR::Terminator::make_Switch({ mv$(stmt_idx_lv), mv$(arms) }) );
         }
@@ -2390,7 +2390,7 @@ namespace {
                         auto slot = ::MIR::LValue::new_Deref(v_box.as_LValue().clone());
                         slot = ::MIR::LValue::new_Downcast(mv$(slot), 1);   // MaybeUninit.value
                         slot = ::MIR::LValue::new_Field(mv$(slot), 0);   // ManuallyDrop.value
-                        slot = ::MIR::LValue::new_Field(mv$(slot), 0);   // MaybeDangling.0
+                        if( TARGETVER_LEAST_1_96 && TARGETVER_MOST_1_98 ) slot = ::MIR::LValue::new_Field(mv$(slot), 0);   // MaybeDangling.0 (1.96..=1.98)
                         // The box is uninitialised, so the write must not drop its old contents
                         TU_MATCH_HDRA( (v_val), {)
                         TU_ARMA(LValue, lv) {
@@ -3221,7 +3221,7 @@ namespace {
                         ::MIR::LValue::Wrapper::new_Downcast(value_var_idx),    // MaybeUninit.value
                         ::MIR::LValue::Wrapper::new_Field(0),   // ManuallyDrop.value
                         };
-                    if( TARGETVER_LEAST_1_96 ) wrappers.push_back(::MIR::LValue::Wrapper::new_Field(0));   // .0 (From MaybeDangling, 1.96)
+                    if( TARGETVER_LEAST_1_96 && TARGETVER_MOST_1_98 ) wrappers.push_back(::MIR::LValue::Wrapper::new_Field(0));   // .0 (From MaybeDangling, 1.96..=1.98)
                     wrappers.push_back(::MIR::LValue::Wrapper::new_Field(field_idx));
                     mappings.insert(std::make_pair( idx, std::move(wrappers) ));
                 }
@@ -3309,7 +3309,7 @@ namespace {
                         slot.m_wrappers.push_back(::MIR::LValue::Wrapper::new_Field(0));    // .0
                         slot.m_wrappers.push_back(::MIR::LValue::Wrapper::new_Downcast(1));   // .value (From MaybeUninit)
                         slot.m_wrappers.push_back(::MIR::LValue::Wrapper::new_Field(0));   // .value (From ManuallyDrop)
-                        if( TARGETVER_LEAST_1_96 ) slot.m_wrappers.push_back(::MIR::LValue::Wrapper::new_Field(0));   // .0 (From MaybeDangling, 1.96)
+                        if( TARGETVER_LEAST_1_96 && TARGETVER_MOST_1_98 ) slot.m_wrappers.push_back(::MIR::LValue::Wrapper::new_Field(0));   // .0 (From MaybeDangling, 1.96..=1.98)
                         slot.m_wrappers.push_back(::MIR::LValue::Wrapper::new_Field(m_drop_flags_field));   // .drop_flags
                         return slot;
                     };

@@ -2118,8 +2118,8 @@ bool MIR_Optimise_DeTemporary_Borrows(::MIR::TypeResolve& state, ::MIR::Function
             DEBUG(this_var << " - Source is too complex (deref) - " << src_lv);
             continue;
         }
-        // Keep the complexity down (when not used only once)
-        if( slot.n_deref_read + slot.n_other_read > 1 && fcn.locals[var_idx].data().as_Borrow().type != ::HIR::BorrowType::Shared )
+        const auto& src_borrow = src_bb.statements[slot.set_loc.stmt_idx].as_Assign().src.as_Borrow();
+        if( slot.n_deref_read + slot.n_other_read > 1 && (src_borrow.is_raw || src_borrow.type != ::HIR::BorrowType::Shared) )
         {
             DEBUG(this_var << " - Multi-use non-shared borrow, too complex to do");
             continue;
