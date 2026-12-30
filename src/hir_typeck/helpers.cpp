@@ -2949,6 +2949,10 @@ void TraitResolution::expand_associated_types_inplace__UfcsKnown(const Span& sp,
                             e.binding = ::HIR::TypePathBinding::make_Opaque({});
                             return true;
                         }
+                        else if( impl.m_data.is_TraitImpl() ) {
+                            DEBUG("- TraitImpl lacks associated type " << pe.item << ", continuing");
+                            return false;
+                        }
                         else {
                             ERROR(sp, E0000, "Couldn't find assocated type " << pe.item << " in impl of " << pe.trait << " for " << pe.type);
                         }

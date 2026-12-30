@@ -64,8 +64,22 @@ namespace {
                      || dynamic_cast< ::HIR::ExprNode_Deref*>(node_ptr.get())
                         )
                     {
-                        if( auto* inner = dynamic_cast< ::HIR::ExprNode_Deref*>(node_ptr.get()) ) {
-                            inner->m_value->m_usage = HIR::ValueUsage::Mutate;
+                        for( auto* cur = node_ptr.get(); cur; ) {
+                            if( cur->m_usage == HIR::ValueUsage::Move ) {
+                                cur->m_usage = HIR::ValueUsage::Mutate;
+                            }
+                            if( auto* n = dynamic_cast< ::HIR::ExprNode_Deref*>(cur) ) {
+                                cur = n->m_value.get();
+                            }
+                            else if( auto* n = dynamic_cast< ::HIR::ExprNode_Field*>(cur) ) {
+                                cur = n->m_value.get();
+                            }
+                            else if( auto* n = dynamic_cast< ::HIR::ExprNode_Index*>(cur) ) {
+                                cur = n->m_value.get();
+                            }
+                            else {
+                                break;
+                            }
                         }
                         DEBUG("Insert reborrow - " << node_ptr->span() << " - type=" << node_ptr->m_res_type);
                         auto sp = node_ptr->span();

@@ -1734,6 +1734,9 @@ namespace typecheck
 
             // Create result type (can't be known until after const expansion)
             // - Should it be created in const expansion?
+            if( node.m_size.is_Unevaluated() && node.m_size.as_Unevaluated().is_Infer() ) {
+                node.m_size = ::HIR::ArraySize(::HIR::ConstGeneric::make_Infer({ context.m_ivars.new_ivar_val() }));
+            }
             auto ty = ::HIR::TypeRef(HIR::TypeData::make_Array({context.m_ivars.new_ivar_tr(), node.m_size.clone() }));
             this->context.equate_types(node.span(), node.m_res_type, ty);
             // Equate with coercions

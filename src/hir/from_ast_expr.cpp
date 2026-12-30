@@ -749,11 +749,19 @@ struct LowerHIR_ExprNode_Visitor:
     virtual void visit(::AST::ExprNode_Array& v) override {
         if( v.m_size )
         {
-            m_rv.reset( new ::HIR::ExprNode_ArraySized( v.span(),
-                lower( v.m_values.at(0) ),
-                // TODO: Should this size be a full expression on its own?
-                lower( v.m_size )
-                ) );
+            if( dynamic_cast<::AST::ExprNode_WildcardPattern*>(v.m_size.get()) )
+            {
+                auto n = new ::HIR::ExprNode_ArraySized( v.span(), lower( v.m_values.at(0) ), ::HIR::ExprPtr() );
+                n->m_size = ::HIR::ArraySize(::HIR::ConstGeneric::make_Infer({}));
+                m_rv.reset(n);
+            }
+            else
+            {
+                m_rv.reset( new ::HIR::ExprNode_ArraySized( v.span(),
+                    lower( v.m_values.at(0) ),
+                    lower( v.m_size )
+                    ) );
+            }
         }
         else
         {

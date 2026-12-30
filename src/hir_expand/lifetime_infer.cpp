@@ -2129,7 +2129,7 @@ namespace {
             struct TypeVisitor: public HIR::Visitor {
                 LifetimeInferState&     m_state;
                 std::vector<const HIR::LifetimeRef*>  m_stack;
-                std::vector<const HIR::Struct*>  m_adts;
+                std::vector<const void*>  m_adts;
                 TypeVisitor(LifetimeInferState& state): m_state(state) {}
 
                 void maybe_push_lifetime_bound(const HIR::LifetimeRef& test, const HIR::LifetimeRef& valid_for) {
@@ -2173,8 +2173,7 @@ namespace {
                         if( !m_stack.empty() && m_stack.back() ) {
                             m_state.add_type_lifetime_bound(ty, *m_stack.back());
                         }
-                        // A struct implies the bounds its fields need, e.g. `RefOrMut<'r, Resolver<'ra>>` holds `&'r mut Resolver<'ra>` so `'ra: 'r`
-                        if( te->binding.is_Struct() && te->path.m_data.is_Generic() && m_adts.empty() ) {
+                        if( te->binding.is_Struct() && te->path.m_data.is_Generic() && m_adts.size() < 2 && std::find(m_adts.begin(), m_adts.end(), te->binding.as_Struct()) == m_adts.end() ) {
                             const auto& str = *te->binding.as_Struct();
                             MonomorphStatePtr   ms(nullptr, &te->path.m_data.as_Generic().m_params, nullptr);
                             m_adts.push_back(&str);
@@ -2193,6 +2192,20 @@ namespace {
                                     visit_field(f.ty);
                             }
                             m_adts.pop_back();
+                        }
+                        else if( te->binding.is_Enum() && te->path.m_data.is_Generic() && m_adts.size() < 2 && std::find(m_adts.begin(), m_adts.end(), te->binding.as_Enum()) == m_adts.end() ) {
+                            const auto& enm = *te->binding.as_Enum();
+                            if( const auto* ve = enm.m_data.opt_Data() ) {
+                                MonomorphStatePtr   ms(nullptr, &te->path.m_data.as_Generic().m_params, nullptr);
+                                m_adts.push_back(&enm);
+                                for(const auto& v : *ve) {
+                                    if( !monomorphise_type_needed(v.type) || visit_ty_with(v.type, [](const HIR::TypeRef& t){ return t.data().is_Function() || t.data().is_TraitObject() || t.data().is_ErasedType(); }) )
+                                        continue;
+                                    m_state.m_implied_types.push_back(ms.monomorph_type(Span(), v.type, false));
+                                    this->visit_type(m_state.m_implied_types.back());
+                                }
+                                m_adts.pop_back();
+                            }
                         }
                     }
                     if(ty.data().is_Generic()) {

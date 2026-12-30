@@ -695,6 +695,7 @@ namespace MIR { namespace eval {
         double read_float(const ::MIR::TypeResolve& state, unsigned bits) const {
             switch(bits)
             {
+            case 16: { F16    v_f;     read_bytes(state, &v_f,   sizeof(v_f));   return v_f;   } break;
             case 32: { float  v_f32 = 0; read_bytes(state, &v_f32, sizeof(v_f32)); return v_f32; } break;
             case 64: { double v_f64 = 0; read_bytes(state, &v_f64, sizeof(v_f64)); return v_f64; } break;
             case 128:{ F128 v_f; read_bytes(state, &v_f, sizeof(v_f)); return v_f; } break;

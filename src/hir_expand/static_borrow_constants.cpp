@@ -257,7 +257,13 @@ namespace static_borrow_constants {
                 auto v = m_resolve.get_value(node.span(), node.m_method_path, ms_unused, true);
                 DEBUG(node.m_method_path << " is " << (v.as_Function()->m_const ? "" : "NOT ") << "constant");
                 if( v.as_Function()->m_const ) {
-                    m_is_constant = !is_maybe_interior_mut(node);
+                    bool imut_arg = arg_may_access_interior_mut(*node.m_value);
+                    for(const auto& arg : node.m_args) {
+                        imut_arg |= arg_may_access_interior_mut(*arg);
+                    }
+                    if( !imut_arg ) {
+                        m_is_constant = !is_maybe_interior_mut(node);
+                    }
                 }
             }
             m_all_constant = saved_all_constant;
@@ -271,7 +277,13 @@ namespace static_borrow_constants {
                 auto v = m_resolve.get_value(node.span(), node.m_path, ms_unused, true);
                 DEBUG(node.m_path << " is " << (v.as_Function()->m_const ? "" : "NOT ") << "constant");
                 if( v.as_Function()->m_const ) {
-                    m_is_constant = !is_maybe_interior_mut(node);
+                    bool imut_arg = false;
+                    for(const auto& arg : node.m_args) {
+                        imut_arg |= arg_may_access_interior_mut(*arg);
+                    }
+                    if( !imut_arg ) {
+                        m_is_constant = !is_maybe_interior_mut(node);
+                    }
                 }
             }
             m_all_constant = saved_all_constant;
@@ -456,6 +468,20 @@ namespace static_borrow_constants {
     private:
         bool is_maybe_interior_mut(const ::HIR::ExprNode& node) const {
             return m_resolve.type_is_interior_mutable(node.span(), node.m_res_type) != HIR::Compare::Unequal;
+        }
+        bool arg_may_access_interior_mut(const ::HIR::ExprNode& node) const {
+            const auto& ty = node.m_res_type;
+            if( m_resolve.type_is_interior_mutable(node.span(), ty) != HIR::Compare::Unequal )
+                return true;
+            if( const auto* te = ty.data().opt_Borrow() ) {
+                if( m_resolve.type_is_interior_mutable(node.span(), te->inner) != HIR::Compare::Unequal )
+                    return true;
+            }
+            if( const auto* te = ty.data().opt_Pointer() ) {
+                if( m_resolve.type_is_interior_mutable(node.span(), te->inner) != HIR::Compare::Unequal )
+                    return true;
+            }
+            return false;
         }
     };
 

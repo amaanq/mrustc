@@ -2179,6 +2179,10 @@ bool StaticTraitResolve::expand_associated_types__UfcsKnown(const Span& sp, ::HI
                 input = mv$(nt);
                 replacement_happened = true;
             }
+            else if( impl.m_data.is_TraitImpl() && e2.item.compare(0, strlen(ATY_PREFIX_ERASED), ATY_PREFIX_ERASED) != 0 ) {
+                DEBUG("- TraitImpl lacks associated type " << e2.item << ", continuing");
+                return false;
+            }
             else {
                 DEBUG("Mark " << e.path << " as opaque");
                 e.binding = ::HIR::TypePathBinding::make_Opaque({});

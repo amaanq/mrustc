@@ -1671,6 +1671,12 @@ namespace {
             this->check_type_resolved_top(node.span(), node.m_dst_type);
             ::HIR::ExprVisitorDef::visit(node);
         }
+        void visit(::HIR::ExprNode_ArraySized& node) override {
+            if( node.m_size.is_Unevaluated() && node.m_size.as_Unevaluated().is_Infer() ) {
+                node.m_size = node.m_res_type.data().as_Array().size.clone();
+            }
+            ::HIR::ExprVisitorDef::visit(node);
+        }
 
     private:
         void check_type_resolved_top(const Span& sp, ::HIR::TypeRef& ty) const {
