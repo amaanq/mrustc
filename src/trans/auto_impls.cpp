@@ -145,7 +145,7 @@ void Trans_AutoImpl_Clone(State& state, ::HIR::TypeRef ty)
             }
             }
         TU_ARMA(Array, te) {
-            ASSERT_BUG(sp, te.size.as_Known() < 256, "TODO: Is more than 256 elements sane for auto-generated non-Copy Clone impl? " << ty);
+            ASSERT_BUG(sp, te.size.as_Known() <= 1024, "TODO: Is more than 1024 elements sane for auto-generated non-Copy Clone impl? " << ty);
             ::std::vector< ::MIR::Param>   values; values.reserve(te.size.as_Known());
             for(size_t i = 0; i < te.size.as_Known(); i ++)
             {
@@ -404,6 +404,99 @@ void Trans_AutoImpls(::HIR::Crate& crate, TransList& trans_list)
     if( !trans_list.auto_fnptr_impls.empty() )
     {
         const auto& lang_FnPtr = crate.get_lang_item_path(Span(), "fn_ptr_trait");
+        if( TARGETVER_LEAST_1_100 )
+        {
+            const auto& lang_NonNull = crate.get_lang_item_path(Span(), "non_null");
+            const auto& lang_Code = crate.get_lang_item_path(Span(), "code");
+            const auto& str_NonNull = crate.get_struct_by_path(Span(), lang_NonNull);
+            const auto& ext_Code = crate.get_typeitem_by_path(Span(), lang_Code).as_ExternType();
+            auto code_ty = HIR::TypeRef::new_path(lang_Code, &ext_Code);
+            auto nonnull_gpath = HIR::GenericPath(lang_NonNull, HIR::PathParams(code_ty.clone()));
+            auto nonnull_ty = HIR::TypeRef::new_path(nonnull_gpath.clone(), &str_NonNull);
+            auto rc_as_ptr = RcString::new_interned("as_ptr");
+            auto rc_from_ptr = RcString::new_interned("from_ptr");
+
+            for(const auto& ty : trans_list.auto_fnptr_impls)
+            {
+                auto ptr_ty = HIR::TypeRef::new_pointer(HIR::BorrowType::Shared, code_ty.clone());
+                ::MIR::Function mir_as_ptr;
+                mir_as_ptr.locals.push_back(ptr_ty.clone());
+                {
+                    ::MIR::BasicBlock bb;
+                    bb.statements.push_back(::MIR::Statement::make_Assign({
+                        ::MIR::LValue::new_Local(0),
+                        ::MIR::RValue::make_Cast({ ::MIR::LValue::new_Argument(0), mv$(ptr_ty) })
+                    }));
+                    bb.statements.push_back(::MIR::Statement::make_Assign({
+                        ::MIR::LValue::new_Return(),
+                        ::MIR::RValue::make_Struct({ nonnull_gpath.clone(), ::make_vec1<::MIR::Param>(::MIR::LValue::new_Local(0)) })
+                    }));
+                    bb.terminator = ::MIR::Terminator::make_Return({});
+                    mir_as_ptr.blocks.push_back(mv$(bb));
+                }
+                ::HIR::Function fcn_as_ptr {
+                    ::HIR::Function::Receiver::Value,
+                    ::HIR::GenericParams {},
+                    ::make_vec1(::std::make_pair(
+                        ::HIR::Pattern( ::HIR::PatternBinding(false, ::HIR::PatternBinding::Type::Move, rcstring_self, 0), ::HIR::Pattern::Data::make_Any({}) ),
+                        ty.clone()
+                    )),
+                    nonnull_ty.clone(),
+                    ::HIR::ExprPtr {}
+                };
+                fcn_as_ptr.m_code.m_mir = ::MIR::FunctionPointer( new ::MIR::Function(mv$(mir_as_ptr)) );
+
+                ::MIR::Function mir_from_ptr;
+                {
+                    ::HIR::PathParams tm_pp;
+                    tm_pp.m_types.push_back(nonnull_ty.clone());
+                    tm_pp.m_types.push_back(ty.clone());
+                    ::MIR::BasicBlock bb0;
+                    bb0.terminator = ::MIR::Terminator::make_Call({
+                        1, 2,
+                        ::MIR::LValue::new_Return(),
+                        ::MIR::CallTarget::make_Intrinsic({ RcString::new_interned("transmute"), mv$(tm_pp) }),
+                        ::make_vec1<::MIR::Param>(::MIR::LValue::new_Argument(0))
+                    });
+                    mir_from_ptr.blocks.push_back(mv$(bb0));
+                    ::MIR::BasicBlock bb1;
+                    bb1.terminator = ::MIR::Terminator::make_Return({});
+                    mir_from_ptr.blocks.push_back(mv$(bb1));
+                    ::MIR::BasicBlock bb2;
+                    bb2.terminator = ::MIR::Terminator::make_Diverge({});
+                    mir_from_ptr.blocks.push_back(mv$(bb2));
+                }
+                ::HIR::Function fcn_from_ptr {
+                    ::HIR::Function::Receiver::Free,
+                    ::HIR::GenericParams {},
+                    ::make_vec1(::std::make_pair(
+                        ::HIR::Pattern( ::HIR::PatternBinding(false, ::HIR::PatternBinding::Type::Move, RcString::new_interned("ptr"), 0), ::HIR::Pattern::Data::make_Any({}) ),
+                        nonnull_ty.clone()
+                    )),
+                    ty.clone(),
+                    ::HIR::ExprPtr {}
+                };
+                fcn_from_ptr.m_code.m_mir = ::MIR::FunctionPointer( new ::MIR::Function(mv$(mir_from_ptr)) );
+
+                ::HIR::TraitImpl impl;
+                impl.m_type = ty.clone();
+                impl.m_methods.insert(::std::make_pair( rc_as_ptr, ::HIR::TraitImpl::ImplEnt< ::HIR::Function> { false, mv$(fcn_as_ptr) } ));
+                impl.m_methods.insert(::std::make_pair( rc_from_ptr, ::HIR::TraitImpl::ImplEnt< ::HIR::Function> { false, mv$(fcn_from_ptr) } ));
+
+                auto& list = state.crate.m_trait_impls[lang_FnPtr].get_list_for_type_mut(impl.m_type);
+                list.push_back( box$(impl) );
+                state.crate.m_all_trait_impls[lang_FnPtr].get_list_for_type_mut(list.back()->m_type).push_back( list.back().get() );
+
+                auto& impl_ref = *list.back();
+                if( auto* e = trans_list.add_function(::HIR::Path(ty.clone(), ::HIR::GenericPath(lang_FnPtr), rc_as_ptr)) ) {
+                    e->ptr = &impl_ref.m_methods.at(rc_as_ptr).data;
+                }
+                if( auto* e = trans_list.add_function(::HIR::Path(ty.clone(), ::HIR::GenericPath(lang_FnPtr), rc_from_ptr)) ) {
+                    e->ptr = &impl_ref.m_methods.at(rc_from_ptr).data;
+                }
+            }
+        }
+        else
         for(const auto& ty : trans_list.auto_fnptr_impls)
         {
             auto out_ty = HIR::TypeRef::new_pointer(HIR::BorrowType::Shared, HIR::TypeRef::new_unit());
@@ -417,40 +510,33 @@ void Trans_AutoImpls(::HIR::Crate& crate, TransList& trans_list)
             bb.terminator = ::MIR::Terminator::make_Return({});
             mir_fcn.blocks.push_back(::std::move( bb ));
 
-            // Function
-            // `fn addr(self) -> usize;`
             ::HIR::Function fcn {
                 ::HIR::Function::Receiver::Value,
                 ::HIR::GenericParams {},
-                /*m_args=*/::make_vec1(::std::make_pair(
+                ::make_vec1(::std::make_pair(
                     ::HIR::Pattern( ::HIR::PatternBinding(false, ::HIR::PatternBinding::Type::Move, rcstring_self, 0), ::HIR::Pattern::Data::make_Any({}) ),
                     ty.clone()
                 )),
-                /*m_return=*/std::move(out_ty),
+                std::move(out_ty),
                 ::HIR::ExprPtr {}
             };
             fcn.m_code.m_mir = ::MIR::FunctionPointer( new ::MIR::Function(mv$(mir_fcn)) );
 
-            // Impl
             ::HIR::TraitImpl    impl;
             impl.m_type = ty.clone();
             impl.m_methods.insert(::std::make_pair( RcString::new_interned("addr"), ::HIR::TraitImpl::ImplEnt< ::HIR::Function> { false, ::std::move(fcn) } ));
 
-            // Add impl to the crate
             auto& list = state.crate.m_trait_impls[lang_FnPtr].get_list_for_type_mut(impl.m_type);
             list.push_back( box$(impl) );
             state.crate.m_all_trait_impls[lang_FnPtr].get_list_for_type_mut(list.back()->m_type).push_back( list.back().get() );
 
-
-            // - Add this function to the TransList
-
             {
                 auto p = ::HIR::Path(ty.clone(), ::HIR::GenericPath(lang_FnPtr), "addr");
-                auto e = trans_list.add_function(::std::move(p));
-
-                auto& impl = *list.back();
-                assert( impl.m_methods.size() == 1 );
-                e->ptr = &impl.m_methods.begin()->second.data;
+                if( auto e = trans_list.add_function(::std::move(p)) ) {
+                    auto& impl = *list.back();
+                    assert( impl.m_methods.size() == 1 );
+                    e->ptr = &impl.m_methods.begin()->second.data;
+                }
             }
         }
     }

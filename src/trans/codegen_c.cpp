@@ -6610,6 +6610,28 @@ namespace {
                 m_of << "; "; emit_ctype(ty, FMT_CB(ss, ss << "b";)); m_of << " = "; emit_param(e.args.at(1));
                 m_of << "; "; emit_lvalue(e.ret_val); m_of << " = (0 == memcmp(&a, &b, sizeof(a))); }";
             }
+            else if( name == "type_of"
+                  || name == "type_id_vtable"
+                  || name == "type_id_is_signed"
+                  || name == "type_id_array_len"
+                  || name == "type_id_element_ty"
+                  || name == "size_of_type_id"
+                  || name == "type_id_variants"
+                  || name == "variant_name"
+                  || name == "variant_non_exhaustive"
+                  || name == "type_id_fields"
+                  || name == "type_id_field_representing_type"
+                  || name == "field_representing_type_actual_type_id"
+                  || name == "field_representing_type_name"
+                  || name == "field_representing_type_offset"
+                  || name == "type_id_function_ptr"
+                  || name == "non_exhaustive"
+                  || name == "type_id_generics"
+                  || name == "type_id_points_to"
+                  || name == "type_id_points_mutably"
+                  || name == "field_offset" ) {
+                m_of << "assert(!\"Comptime intrinsic \\\"" << name << "\\\" called at runtime\")";
+            }
             else if( name == "type_name" ) {
                 auto name = mir_res.intrinsic_type_name(params.m_types.at(0));
                 emit_lvalue(e.ret_val); m_of << ".PTR = \"" << FmtEscaped(name) << "\";\n\t";
@@ -6829,16 +6851,16 @@ namespace {
             else if( name == "caller_location" ) {
                 //m_of << "abort()";
                 auto p = m_crate.get_lang_item_path_opt("panic_location");
-                m_of << "static struct ";
+                m_of << "{ static struct ";
                 if( p == HIR::SimplePath() ) {
                     m_of << "s_ZRG2cE9core0_0_05panic8Location0g";
                 }
                 else {
                     m_of << "s_" << Trans_Mangle(p);
                 }
-                m_of << " mrustc_empty_caller_location = {0,0,{\"\",0}};";
+                m_of << " mrustc_empty_caller_location = {0,0,{\"\",0}}; ";
                 //m_of << " mrustc_empty_caller_location = {{\"\",0},0,0};";  // NOTE: Depends on the generated layout :(
-                emit_lvalue(e.ret_val); m_of << " = &mrustc_empty_caller_location"; // TODO: Hidden ABI for caller location
+                emit_lvalue(e.ret_val); m_of << " = &mrustc_empty_caller_location; }"; // TODO: Hidden ABI for caller location
             }
             // --- Pointer manipulation
             else if( name == "offset" ) {   // addition, with the reqirement that the resultant pointer be in bounds

@@ -791,11 +791,23 @@ void Trans_Enumerate_Cleanup(const ::HIR::Crate& crate, TransList& list)
         new_list.m_functions.insert(std::make_pair( fn_path.clone(), nullptr ));
     }
     for(const auto& ty : new_list.auto_fnptr_impls) {
-        // - <fn(...) as FnPtr>::addr
-        static RcString rcstring_item = RcString::new_interned("addr");
-        HIR::Path    fn_path(ty.clone(), crate.get_lang_item_path(Span(), "fn_ptr_trait"), rcstring_item);
-        DEBUG("++ " << fn_path);
-        new_list.m_functions.insert(std::make_pair( std::move(fn_path), nullptr ));
+        if( TARGETVER_LEAST_1_100 ) {
+            static RcString rcstring_as_ptr = RcString::new_interned("as_ptr");
+            static RcString rcstring_from_ptr = RcString::new_interned("from_ptr");
+            const auto& lang_fp = crate.get_lang_item_path(Span(), "fn_ptr_trait");
+            HIR::Path fn_path_as(ty.clone(), lang_fp, rcstring_as_ptr);
+            DEBUG("++ " << fn_path_as);
+            new_list.m_functions.insert(std::make_pair( std::move(fn_path_as), nullptr ));
+            HIR::Path fn_path_from(ty.clone(), lang_fp, rcstring_from_ptr);
+            DEBUG("++ " << fn_path_from);
+            new_list.m_functions.insert(std::make_pair( std::move(fn_path_from), nullptr ));
+        }
+        else {
+            static RcString rcstring_item = RcString::new_interned("addr");
+            HIR::Path    fn_path(ty.clone(), crate.get_lang_item_path(Span(), "fn_ptr_trait"), rcstring_item);
+            DEBUG("++ " << fn_path);
+            new_list.m_functions.insert(std::make_pair( std::move(fn_path), nullptr ));
+        }
     }
 
     remove_missing(list.m_functions, new_list.m_functions);
