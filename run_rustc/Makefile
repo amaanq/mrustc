@@ -41,10 +41,13 @@ else
   RUSTC_TARGET ?= x86_64-unknown-linux-gnu
 endif
 
-TARGETVER_LEAST_1_29 := $(shell test "$(RUSTC_VERSION)" ">" "1.29" && echo yes)
-TARGETVER_LEAST_1_39 := $(shell test "$(RUSTC_VERSION)" ">" "1.39" && echo yes)
-TARGETVER_LEAST_1_54 := $(shell test "$(RUSTC_VERSION)" ">" "1.54" && echo yes)
-TARGETVER_LEAST_1_74 := $(shell test "$(RUSTC_VERSION)" ">" "1.74" && echo yes)
+RUSTC_MINOR := $(word 2,$(subst ., ,$(RUSTC_VERSION)))
+TARGETVER_LEAST_1_29 := $(shell test $(RUSTC_MINOR) -ge 29 && echo yes)
+TARGETVER_LEAST_1_39 := $(shell test $(RUSTC_MINOR) -ge 39 && echo yes)
+TARGETVER_LEAST_1_54 := $(shell test $(RUSTC_MINOR) -ge 54 && echo yes)
+TARGETVER_LEAST_1_74 := $(shell test $(RUSTC_MINOR) -ge 74 && echo yes)
+TARGETVER_LEAST_1_100 := $(shell test $(RUSTC_MINOR) -ge 100 && echo yes)
+CARGO_DEPS_DIR := $(if $(TARGETVER_LEAST_1_100),build/*/*/out,deps)
 
 RUSTC_BINNAME := rustc_binary
 CARGO_FLAGS_rustc := 
@@ -189,7 +192,7 @@ else ifeq ($(TARGETVER_LEAST_1_39),)
 else
 	$V$(CARGO_ENV_STAGE2_STD) $(BINDIR_S)cargo build $(CARGO_FLAGS) --manifest-path $(RUST_SRC_LIBS)test/Cargo.toml --features panic-unwind
 endif
-	$Vcp $(CARGO_OUTDIR_STAGE2_STD)deps/*.rlib $(CARGO_OUTDIR_STAGE2_STD)deps/*.rmeta $(CARGO_OUTDIR_STAGE2_STD)deps/*.$(DYLIB_EXT) $(LIBDIR_2)
+	$Vcp $(CARGO_OUTDIR_STAGE2_STD)$(CARGO_DEPS_DIR)/*.rlib $(CARGO_OUTDIR_STAGE2_STD)$(CARGO_DEPS_DIR)/*.rmeta $(CARGO_OUTDIR_STAGE2_STD)$(CARGO_DEPS_DIR)/*.$(DYLIB_EXT) $(LIBDIR_2)
 
 $(BINDIR_2)rustc: ../output$(OUTDIR_SUF)/rustc
 	@mkdir -p $(dir $@)
@@ -217,8 +220,8 @@ else
 endif
 	@mkdir -p $(LIBDIR)
 	$Vcp $(LIBDIR_2)*.$(DYLIB_EXT) $(PREFIX)lib
-	$Vcp $(CARGO_OUTDIR_RUSTC)deps/*.rlib $(LIBDIR)
-	$Vcp $(CARGO_OUTDIR_RUSTC)deps/*.$(DYLIB_EXT) $(LIBDIR)
+	$Vcp $(CARGO_OUTDIR_RUSTC)$(CARGO_DEPS_DIR)/*.rlib $(LIBDIR)
+	$Vcp $(CARGO_OUTDIR_RUSTC)$(CARGO_DEPS_DIR)/*.$(DYLIB_EXT) $(LIBDIR)
 	@mkdir -p $(BINDIR)
 ifeq ($(RUSTC_VERSION),1.19.0)
 	$Vcp $(CARGO_OUTDIR_RUSTC)rustc $(BINDIR)rustc_binary
@@ -254,7 +257,7 @@ else ifeq ($(TARGETVER_LEAST_1_39),)
 else
 	$V$(CARGO_ENV_STAGE3_STD) $(BINDIR_S)cargo build $(CARGO_FLAGS) --manifest-path $(RUST_SRC_LIBS)test/Cargo.toml --features panic-unwind
 endif
-	$Vcp $(CARGO_OUTDIR_STAGE3_STD)deps/*.rlib $(CARGO_OUTDIR_STAGE3_STD)deps/*.$(DYLIB_EXT) $(LIBDIR)
+	$Vcp $(CARGO_OUTDIR_STAGE3_STD)$(CARGO_DEPS_DIR)/*.rlib $(CARGO_OUTDIR_STAGE3_STD)$(CARGO_DEPS_DIR)/*.$(DYLIB_EXT) $(LIBDIR)
 
 # Build hello_world using the final fully-bootstrapped compiler
 $(BINDIR)hello_world: $(RUST_SRC_HELLO) $(BINDIR)rustc $(LIBDIR)libstd.rlib
