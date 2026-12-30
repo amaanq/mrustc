@@ -643,7 +643,7 @@ namespace {
 
             case TOK_EQUAL:     m_pmi.send_symbol("="); break;
             case TOK_PLUS_EQUAL:    m_pmi.send_symbol("+="); break;
-            case TOK_DASH_EQUAL:    m_pmi.send_symbol("-"); break;
+            case TOK_DASH_EQUAL:    m_pmi.send_symbol("-="); break;
             case TOK_PERCENT_EQUAL: m_pmi.send_symbol("%="); break;
             case TOK_SLASH_EQUAL:   m_pmi.send_symbol("/="); break;
             case TOK_STAR_EQUAL:    m_pmi.send_symbol("*="); break;
@@ -659,8 +659,8 @@ namespace {
             case TOK_DOUBLE_PIPE:   m_pmi.send_symbol("||"); break;
             case TOK_DOUBLE_LT:     m_pmi.send_symbol("<<"); break;
             case TOK_DOUBLE_GT:     m_pmi.send_symbol(">>"); break;
-            case TOK_DOUBLE_LT_EQUAL:   m_pmi.send_symbol("<="); break;
-            case TOK_DOUBLE_GT_EQUAL:   m_pmi.send_symbol(">="); break;
+            case TOK_DOUBLE_LT_EQUAL:   m_pmi.send_symbol("<<="); break;
+            case TOK_DOUBLE_GT_EQUAL:   m_pmi.send_symbol(">>="); break;
 
             case TOK_DOLLAR:    m_pmi.send_symbol("$"); break;
 
@@ -782,6 +782,12 @@ namespace {
                 else {
                     m_pmi.send_ident(e.name);
                 }
+                }
+            TU_ARMA(Ref, e) {
+                m_pmi.send_symbol("&");
+                if( e.mut )
+                    m_pmi.send_rword("mut");
+                this->visit_pattern(*e.sub);
                 }
             TU_ARMA(Tuple, e) {
                 m_pmi.send_symbol("(");
@@ -1142,7 +1148,7 @@ namespace {
                                 BUG(sp, "");
                             TU_ARMA(None, be) {}
                             TU_ARMA(Lifetime, be) {
-                                m_pmi.send_lifetime(be.test.name().name.c_str());
+                                m_pmi.send_lifetime(be.bound.name().name.c_str());
                                 }
                             }
                         }
@@ -1234,9 +1240,9 @@ namespace {
                     TU_MATCH_HDRA((e), {)
                     TU_ARMA(None, be)   continue;
                     TU_ARMA(Lifetime, be) {
-                        m_pmi.send_lifetime(be.bound.name().name.c_str());
-                        m_pmi.send_symbol(":");
                         m_pmi.send_lifetime(be.test.name().name.c_str());
+                        m_pmi.send_symbol(":");
+                        m_pmi.send_lifetime(be.bound.name().name.c_str());
                         }
                     TU_ARMA(TypeLifetime, be) {
                         visit_type(be.type);

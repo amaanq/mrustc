@@ -1161,7 +1161,13 @@ void RustPrinter::print_pattern(const AST::Pattern& p, bool is_refutable)
         m_os << v.name << " /*?*/";
         ),
     (Macro,
-        m_os << *v.inv;
+        m_os << v.inv->path() << "!";
+        if( v.inv->input_ident() != "" ) {
+            m_os << " " << v.inv->input_ident();
+        }
+        m_os << "(";
+        dump_tokentree(v.inv->input_tt());
+        m_os << ")";
         ),
     (Box, {
         const auto& v = p.data().as_Box();
