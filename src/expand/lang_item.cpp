@@ -294,6 +294,18 @@ void handle_lang_item(const Span& sp, AST::Crate& crate, const AST::AbsolutePath
             H::add("bcmp_fn", Handler(ITEM_EXTERN_FN, handle_save));
             H::add("strlen_fn", Handler(ITEM_EXTERN_FN, handle_save));
         }
+        if( TARGETVER_LEAST_1_100 )
+        {
+            H::add("non_null", Handler(ITEM_STRUCT, handle_save));
+            H::add("try_as_dyn", Handler(ITEM_TRAIT, handle_save));
+            H::add("type_info_generic", Handler(ITEM_ENUM, handle_save));
+            H::add("panic_null_reference_constructed", Handler(ITEM_FN, handle_save));
+            H::add("covariant_unsafe_cell", Handler(ITEM_STRUCT, handle_save));
+            H::add("complex", Handler(ITEM_STRUCT, handle_save));
+            H::add("f16b", Handler(ITEM_STRUCT, handle_save));
+            H::add("FnPtr", Handler(ITEM_STRUCT, handle_save));
+            H::add("code", Handler(ITEM_TYPE_ALIAS, handle_save));
+        }
     }
     const char* real_name = nullptr;    // For when lang items have their name changed
     auto it = g_handlers.find(name.c_str());

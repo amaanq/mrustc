@@ -931,6 +931,7 @@ namespace {
         case TargetVersion::Rustc1_90:  return "1.90";
         case TargetVersion::Rustc1_96:  return "1.96";
         case TargetVersion::Rustc1_98:  return "1.98";
+        case TargetVersion::Rustc1_100: return "1.100";
         }
         return "?";
     }
@@ -963,6 +964,9 @@ ProgramParams::ProgramParams(int argc, char *argv[])
         }
         else if( strcmp(a, "1.98") == 0 ) {
             gTargetVersion = TargetVersion::Rustc1_98;
+        }
+        else if( strcmp(a, "1.100") == 0 ) {
+            gTargetVersion = TargetVersion::Rustc1_100;
         }
         else {
             ::std::cerr << "$MRUSTC_TARGET_VER set to an unknown value\n";
