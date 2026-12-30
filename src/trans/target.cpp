@@ -494,6 +494,13 @@ namespace
                 ARCH_ARM64
                 };
         }
+        else if(target_name == "aarch64-linux-musl" || target_name == "aarch64-unknown-linux-musl")
+        {
+            return TargetSpec {
+                "unix", "linux", "musl", {CodegenMode::Gnu11, false, "aarch64-unknown-linux-musl", BACKEND_C_OPTS_GNU},
+                ARCH_ARM64
+                };
+        }
         else if(target_name == "m68k-linux-gnu" || target_name == "m68k-unknown-linux-gnu")
         {
             return TargetSpec {
@@ -501,10 +508,17 @@ namespace
                 ARCH_M68K
                 };
         }
-        else if(target_name == "powerpc64-unknown-linux-gnu")
+        else if(target_name == "powerpc64-unknown-linux-gnu" || target_name == "powerpc64-unknown-linux-gnuelfv2")
         {
             return TargetSpec {
                 "unix", "linux", "gnu", {CodegenMode::Gnu11, false, "powerpc64-unknown-linux-gnu", BACKEND_C_OPTS_GNU},
+                ARCH_POWERPC64
+                };
+        }
+        else if(target_name == "powerpc64-unknown-linux-gnuabielfv2")
+        {
+            return TargetSpec {
+                "unix", "linux", "gnu", {CodegenMode::Gnu11, false, "powerpc64-unknown-linux-gnuabielfv2", BACKEND_C_OPTS_GNU},
                 ARCH_POWERPC64
                 };
         }
@@ -519,6 +533,13 @@ namespace
         {
             return TargetSpec {
                 "unix", "linux", "gnu", {CodegenMode::Gnu11, false, "powerpc64le-unknown-linux-gnu", BACKEND_C_OPTS_GNU},
+                ARCH_POWERPC64LE
+                };
+        }
+        else if(target_name == "powerpc64le-unknown-linux-musl")
+        {
+            return TargetSpec {
+                "unix", "linux", "musl", {CodegenMode::Gnu11, false, "powerpc64le-unknown-linux-musl", BACKEND_C_OPTS_GNU},
                 ARCH_POWERPC64LE
                 };
         }
